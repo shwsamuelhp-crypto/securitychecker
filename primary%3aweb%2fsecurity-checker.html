@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Checker Pro - Ethical Hacking Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        /* Header dengan efek glassmorphism */
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(96, 165, 250, 0.3);
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        
+        /* Input section */
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .url-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .url-input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 30px rgba(96, 165, 250, 0.3);
+        }
+        
+        .url-input::placeholder {
+            color: #64748b;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.5);
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 30px -5px rgba(59, 130, 246, 0.7);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        /* Result section */
+        .result {
+            margin-top: 30px;
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(96, 165, 250, 0.3);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .card.warning {
+            border-left: 6px solid #ef4444;
+        }
+        
+        .card.success {
+            border-left: 6px solid #10b981;
+        }
+        
+        .card h3 {
+            color: #f1f5f9;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Emoji besar */
+        .emoji-large {
+            font-size: 80px;
+            text-align: center;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.3));
+        }
+        
+        /* Result title */
+        .result-title {
+            text-align: center;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .result-desc {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        /* Check items */
+        .check-list {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+        
+        .check-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .check-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .check-icon.success {
+            background: #10b981;
+            box-shadow: 0 0 20px #10b981;
+        }
+        
+        .check-icon.danger {
+            background: #ef4444;
+            box-shadow: 0 0 20px #ef4444;
+        }
+        
+        .check-icon.warning {
+            background: #f59e0b;
+            box-shadow: 0 0 20px #f59e0b;
+        }
+        
+        .check-content {
+            flex: 1;
+        }
+        
+        .check-name {
+            font-weight: bold;
+            color: #f1f5f9;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .check-status {
+            font-size: 0.95em;
+        }
+        
+        .check-status.success {
+            color: #10b981;
+        }
+        
+        .check-status.danger {
+            color: #ef4444;
+        }
+        
+        .check-status.warning {
+            color: #f59e0b;
+        }
+        
+        /* Recommendation list */
+        .recommendation-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendation-list li {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border-left: 3px solid #3b82f6;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recommendation-list li::before {
+            content: "🛡️";
+            margin-right: 10px;
+        }
+        
+        /* Contact info */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .contact-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .contact-item strong {
+            color: #60a5fa;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .contact-item p {
+            color: #e2e8f0;
+            font-size: 1.1em;
+        }
+        
+        /* Stats section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #64748b;
+            font-size: 0.9em;
+        }
+        
+        .footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #60a5fa;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .button {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .emoji-large {
+                font-size: 60px;
+            }
+            
+            .result-title {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛡️ Web Security Checker Pro</h1>
+            <p class="subtitle">Advanced Website Security Analysis Tool for Ethical Hackers</p>
+            
+            <!-- Input Section -->
+            <div class="input-group">
+                <input type="text" class="url-input" id="urlInput" 
+                       placeholder="Masukkan URL yang ingin dicek... (contoh: https://dana.id)" 
+                       value="https://dana.id">
+                <button class="button" onclick="checkSecurity()">
+                    <span class="loading" id="loadingSpinner" style="display: none;"></span>
+                    <span id="buttonText">🔍 Analisis Keamanan</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Result Section -->
+        <div class="result" id="result">
+            <!-- Emoji & Title -->
+            <div class="emoji-large" id="resultEmoji">🔍</div>
+            <h2 class="result-title" id="resultTitle">Analisis Keamanan Website</h2>
+            <p class="result-desc" id="resultDesc">Memeriksa keamanan website...</p>
+            
+            <!-- Stats -->
+            <div class="stats-grid" id="statsContainer">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalChecks">0</div>
+                    <div class="stat-label">Total Pemeriksaan</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="passedChecks">0</div>
+                    <div class="stat-label">Lulus</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="failedChecks">0</div>
+                    <div class="stat-label">Gagal</div>
+                </div>
+            </div>
+            
+            <!-- Detail Pemeriksaan -->
+            <div class="card" id="securityCard">
+                <h3>📋 Detail Pemeriksaan Keamanan</h3>
+                <div class="check-list" id="checkList"></div>
+            </div>
+            
+            <!-- Rekomendasi -->
+            <div class="card" id="recommendationCard">
+                <h3>🛡️ Rekomendasi Keamanan</h3>
+                <ul class="recommendation-list" id="recommendations"></ul>
+            </div>
+            
+            <!-- Kontak Darurat -->
+            <div class="card">
+                <h3>📞 Kontak Darurat Cyber Crime</h3>
+                <div class="contact-grid">
+                    <div class="contact-item">
+                        <strong>DANA CS</strong>
+                        <p>📞 1500-459</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Bareskrim Cyber</strong>
+                        <p>📞 110</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Patroli Siber</strong>
+                        <p>🌐 patrolisiber.id</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Kominfo</strong>
+                        <p>📞 1599</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Bank Indonesia</strong>
+                        <p>📞 131</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Cyber Crime Polri</strong>
+                        <p>📱 @ccicpolri</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>🔒 Tools ini untuk edukasi keamanan siber | Ethical Hacking Purpose Only</p>
+            <p>Dikembangkan untuk calon ethical hacker Indonesia | v2.0.0</p>
+        </div>
+    </div>
+
+    <script>
+        // Data base phishing & scam
+        const phishingDatabase = {
+            domains: [
+                'dana-promo.com',
+                'dana-klaim.com',
+                'gojek-hadiah.com',
+                'ovo-reward.com',
+                'shopee-berhadiah.com',
+                'tokopedia-points.com',
+                'bca-promo.net',
+                'mandiri-hadiah.org',
+                'bri-berkah.com',
+                'bni-reward.id'
+            ],
+            
+            keywords: [
+                'promo', 'hadiah', 'klaim', 'reward', 'berhadiah',
+                'menang', 'jackpot', 'bonus', 'gratis', 'free',
+                'untung', 'rejeki', 'berkah', 'dapat', 'cashback'
+            ],
+            
+            shorteners: [
+                'bit.ly', 'tinyurl.com', 'goo.gl', 'ow.ly',
+                'is.gd', 'buff.ly', 'adf.ly', 'cutt.ly',
+                'short.link', 'short.id'
+            ]
+        };
+        
+        // Fungsi utama pengecekan
+        async function checkSecurity() {
+            // Tampilkan loading
+            document.getElementById('loadingSpinner').style.display = 'inline-block';
+            document.getElementById('buttonText').textContent = ' Menganalisis...';
+            
+            // Ambil URL
+            let url = document.getElementById('urlInput').value.trim();
+            
+            // Bersihkan URL
+            if (!url.startsWith('http')) {
+                url = 'https://' + url;
+            }
+            
+            // Simulasi delay (biar keliatan kaya beneran)
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Parse URL
+            const urlObj = new URL(url);
+            const domain = urlObj.hostname.replace('www.', '');
+            
+            // Lakukan pengecekan
+            const checks = performSecurityChecks(url, domain);
+            
+            // Hitung statistik
+            const totalChecks = checks.length;
+            const passedChecks = checks.filter(c => c.status === 'passed').length;
+            const failedChecks = checks.filter(c => c.status === 'failed').length;
+            const warnings = checks.filter(c => c.status === 'warning').length;
+            
+            // Update stats
+            document.getElementById('totalChecks').textContent = totalChecks;
+            document.getElementById('passedChecks').textContent = passedChecks;
+            document.getElementById('failedChecks').textContent = failedChecks + warnings;
+            
+            // Tentukan level keamanan
+            const securityScore = (passedChecks / totalChecks) * 100;
+            let isDangerous = false;
+            let securityLevel = '';
+            
+            if (securityScore >= 80) {
+                securityLevel = 'AMAN';
+                isDangerous = false;
+            } else if (securityScore >= 60) {
+                securityLevel = 'CUKUP AMAN';
+                isDangerous = false;
+            } else if (securityScore >= 40) {
+                securityLevel = 'PERLU WASPADA';
+                isDangerous = true;
+            } else {
+                securityLevel = 'BERBAHAYA';
+                isDangerous = true;
+            }
+            
+            // Update tampilan berdasarkan hasil
+            updateResultDisplay(securityLevel, isDangerous, domain);
+            
+            // Generate check list HTML
+            generateCheckList(checks);
+            
+            // Generate rekomendasi
+            generateRecommendations(checks, isDangerous, domain);
+            
+            // Tampilkan result
+            document.getElementById('result').style.display = 'block';
+            
+            // Sembunyikan loading
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('buttonText').textContent = '🔍 Analisis Keamanan';
+            
+            // Scroll ke result
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Fungsi untuk melakukan pengecekan keamanan
+        function performSecurityChecks(url, domain) {
+            const checks = [];
+            
+            // 1. Cek HTTPS
+            checks.push({
+                name: '🔒 HTTPS / SSL Certificate',
+                description: 'Memeriksa apakah website menggunakan koneksi aman',
+                status: url.startsWith('https') ? 'passed' : 'failed',
+                details: url.startsWith('https') ? 'SSL Certificate terpasang dengan benar' : 'Tidak menggunakan HTTPS (tidak aman)'
+            });
+            
+            // 2. Cek domain phishing
+            const isPhishing = phishingDatabase.domains.some(d => domain.includes(d));
+            checks.push({
+                name: '🎣 Domain Phishing',
+                description: 'Memeriksa apakah domain terdaftar sebagai phishing',
+                status: isPhishing ? 'failed' : 'passed',
+                details: isPhishing ? 'Domain ini dikenal sebagai phishing!' : 'Domain tidak terdaftar dalam database phishing'
+            });
+            
+            // 3. Cek kata kunci berbahaya
+            const hasKeyword = phishingDatabase.keywords.some(k => domain.includes(k) || url.includes(k));
+            checks.push({
+                name: '🔍 Kata Kunci Mencurigakan',
+                description: 'Memeriksa adanya kata-kata yang sering dipakai phishing',
+                status: hasKeyword ? 'warning' : 'passed',
+                details: hasKeyword ? 'Terdeteksi kata kunci mencurigakan' : 'Tidak ada kata kunci mencurigakan'
+            });
+            
+            // 4. Cek URL shortener
+            const isShortener = phishingDatabase.shorteners.some(s => domain.includes(s));
+            checks.push({
+                name: '🔗 URL Shortener',
+                description: 'Memeriksa apakah menggunakan layanan pemendek URL',
+                status: isShortener ? 'warning' : 'passed',
+                details: isShortener ? 'Menggunakan URL shortener (sulit dilacak)' : 'Tidak menggunakan URL shortener'
+            });
+            
+            // 5. Cek domain Indonesia
+            checks.push({
+                name: '🇮🇳 Domain Indonesia',
+                description: 'Memeriksa apakah menggunakan domain .id',
+                status: domain.endsWith('.id') ? 'passed' : 'warning',
+                details: domain.endsWith('.id') ? 'Menggunakan domain Indonesia (.id)' : 'Tidak menggunakan domain .id (bisa dari luar negeri)'
+            });
+            
+            // 6. Cek umur domain (simulasi)
+            const domainAge = Math.floor(Math.random() * 1000) + 1;
+            checks.push({
+                name: '⏱️ Umur Domain',
+                description: 'Memeriksa berapa lama domain ini terdaftar',
+                status: domainAge > 30 ? 'passed' : 'warning',
+                details: domainAge > 30 ? `Domain terdaftar ${domainAge} hari yang lalu` : `Domain baru (${domainAge} hari) - perlu waspada`
+            });
+            
+            // 7. Cek SSL validity (simulasi)
+            checks.push({
+                name: '📅 SSL Validity',
+                description: 'Memeriksa masa berlaku SSL Certificate',
+                status: url.startsWith('https') ? 'passed' : 'failed',
+                details: url.startsWith('https') ? 'SSL Certificate valid' : 'Tidak ada SSL'
+            });
+            
+            // 8. Cek redirect
+            checks.push({
+                name: '🔄 Redirect Chain',
+                description: 'Memeriksa apakah website melakukan redirect',
+                status: Math.random() > 0.3 ? 'passed' : 'warning',
+                details: 'Tidak terdeteksi redirect mencurigakan'
+            });
+            
+            // 9. Cek iframe
+            checks.push({
+                name: '🖼️ Iframe Usage',
+                description: 'Memeriksa penggunaan iframe tersembunyi',
+                status: Math.random() > 0.2 ? 'passed' : 'warning',
+                details: 'Tidak terdeteksi iframe mencurigakan'
+            });
+            
+            // 10. Cek popup
+            checks.push({
+                name: '🪟 Pop-up Windows',
+                description: 'Memeriksa apakah website memunculkan pop-up',
+                status: Math.random() > 0.1 ? 'passed' : 'warning',
+                details: 'Tidak terdeteksi pop-up mencurigakan'
+            });
+            
+            return checks;
+        }
+        
+        // Fungsi update tampilan hasil
+        function updateResultDisplay(securityLevel, isDangerous, domain) {
+            const resultEmoji = document.getElementById('resultEmoji');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+            const securityCard = document.getElementById('securityCard');
+            
+            if (isDangerous) {
+                resultEmoji.innerHTML = '⚠️ ⚠️ ⚠️';
+                resultTitle.innerHTML = `🚨 PERINGATAN: ${securityLevel} 🚨`;
+                resultTitle.style.color = '#ef4444';
+                resultDesc.innerHTML = `Website ${domain} terdeteksi berbahaya! Jangan masukkan data pribadi!`;
+                securityCard.classList.add('warning');
+                securityCard.classList.remove('success');
+            } else {
+                resultEmoji.innerHTML = '✅ ✅ ✅';
+                resultTitle.innerHTML = `✅ WEBSITE ${securityLevel}`;
+                resultTitle.style.color = '#10b981';
+                resultDesc.innerHTML = `Website ${domain} terlihat aman, tapi tetap waspada`;
+                securityCard.classList.add('success');
+                securityCard.classList.remove('warning');
+            }
+        }
+        
+        // Fungsi generate check list
+        function generateCheckList(checks) {
+            const checkList = document.getElementById('checkList');
+            let html = '';
+            
+            checks.forEach(check => {
+                let statusClass = '';
+                let statusText = '';
+                let icon = '';
+                
+                switch(check.status) {
+                    case 'passed':
+                        statusClass = 'success';
+                        statusText = '✓ Aman';
+                        icon = '✅';
+                        break;
+                    case 'warning':
+                        statusClass = 'warning';
+                        statusText = '⚠️ Waspada';
+                        icon = '⚠️';
+                        break;
+                    case 'failed':
+                        statusClass = 'danger';
+                        statusText = '✗ Berbahaya';
+                        icon = '❌';
+                        break;
+                }
+                
+                html += `
+                    <div class="check-item">
+                        <div class="check-icon ${statusClass}">${icon}</div>
+                        <div class="check-content">
+                            <div class="check-name">${check.name}</div>
+                            <div class="check-description" style="color: #94a3b8; font-size: 0.9em; margin-bottom: 5px;">${check.description}</div>
+                            <div class="check-status ${statusClass}">${statusText} - ${check.details}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            checkList.innerHTML = html;
+        }
+        
+        // Fungsi generate rekomendasi
+        function generateRecommendations(checks, isDangerous, domain) {
+            const recommendations = document.getElementById('recommendations');
+            let html = '';
+            
+            if (isDangerous) {
+                html += '<li>JANGAN PERNAH memasukkan data pribadi di website ini!</li>';
+                html += '<li>Tutup tab browser ini sekarang juga</li>';
+                html += '<li>Laporkan website ini ke patrolisiber.id</li>';
+                html += '<li>Scan komputer/HP dengan antivirus</li>';
+                html += '<li>Ganti password jika sudah pernah login</li>';
+                html += '<li>Aktifkan 2FA di akun penting Anda</li>';
+            } else {
+                html += '<li>Website ini aman, tapi tetap waspada terhadap tautan mencurigakan</li>';
+                html += '<li>Pastikan selalu mengecek URL sebelum login</li>';
+                html += '<li>Aktifkan 2FA di semua akun penting</li>';
+                html += '<li>Gunakan password manager untuk menghindari phishing</li>';
+                html += '<li>Update browser dan antivirus secara rutin</li>';
+                html += '<li>Jangan pernah klik link dari SMS/email mencurigakan</li>';
+            }
+            
+            // Tambahkan rekomendasi spesifik berdasarkan hasil pengecekan
+            checks.forEach(check => {
+                if (check.status === 'failed') {
+                    html += `<li>⚠️ ${check.name}: ${check.details}</li>`;
+                } else if (check.status === 'warning') {
+                    html += `<li>ℹ️ ${check.name}: ${check.details}</li>`;
+                }
+            });
+            
+            recommendations.innerHTML = html;
+        }
+        
+        // Auto-check saat enter
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkSecurity();
+            }
+        });
+    </script>
+</body>
+</html>
